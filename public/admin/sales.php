@@ -7,9 +7,10 @@ $rows = query(
     "SELECT DATE_FORMAT(ordered_at, '%Y-%m') AS month,
         COUNT(*) AS orders,
         SUM(subtotal) AS subtotal,
+        SUM(discount) AS discount,
         SUM(shipping) AS shipping,
         SUM(gift_fee) AS gift_fee,
-        SUM(subtotal + shipping + gift_fee) AS total
+        SUM(subtotal - discount + shipping + gift_fee) AS total
     FROM orders
     GROUP BY DATE_FORMAT(ordered_at, '%Y-%m')
     ORDER BY month DESC",
@@ -30,6 +31,7 @@ pageStart('月別売上');
                 <th>月</th>
                 <th>注文件数</th>
                 <th>商品合計</th>
+                <th>値引き合計</th>
                 <th>送料合計</th>
                 <th>包装料合計</th>
                 <th>お支払い合計</th>
@@ -41,6 +43,7 @@ pageStart('月別売上');
                 <td><?= h(str_replace('-', '年', (string) $row['month'])) ?>月</td>
                 <td><?= (int) $row['orders'] ?>件</td>
                 <td><?= yen((int) $row['subtotal']) ?></td>
+                <td>-<?= yen((int) $row['discount']) ?></td>
                 <td><?= yen((int) $row['shipping']) ?></td>
                 <td><?= yen((int) $row['gift_fee']) ?></td>
                 <td><?= yen((int) $row['total']) ?></td>

@@ -70,6 +70,7 @@ pageStart('カート');
     <p class="free-shipping">あと<?= h(number_format($freeShippingThreshold - $subtotal)) ?>円で送料無料</p>
     <?php endif; ?>
     <p>お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
+    <p>クーポンは注文手続きの画面で入力できます。</p>
     <a class="button" href="/checkout.php">注文手続きへ</a>
 </section>
 <?php endif; pageEnd(); ?>
