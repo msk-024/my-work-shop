@@ -32,6 +32,7 @@ CREATE TABLE orders (
     discount INT UNSIGNED NOT NULL DEFAULT 0,
     shipping INT UNSIGNED NOT NULL,
     gift_fee INT UNSIGNED NOT NULL DEFAULT 0,
+    cold_fee INT UNSIGNED NOT NULL DEFAULT 0,
     coupon_code VARCHAR(20) NULL,
     status VARCHAR(20) NOT NULL DEFAULT '受付済み',
     INDEX (member_id, id),
