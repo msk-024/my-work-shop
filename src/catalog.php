@@ -5,6 +5,8 @@ const CATEGORIES = ['麺類', '調味料', '菓子', '地酒', '工芸', '詰め
 const TAX_CLASSES = ['食品', 'お酒', '雑貨'];
 const PHOTO_KEYS = ['dry', 'fresh', 'oil', 'soy', 'sugar', 'sake', 'fan', 'gloves', 'chopsticks'];
 const SHIPPING_STATES = ['受付済み', '発送準備中', '発送済み'];
+// 1注文につき同じ商品は10個まで。別の商品にはそれぞれこの上限を適用する。
+const MAX_QUANTITY_PER_PRODUCT = 10;
 
 function product(int $id): ?array
 {

@@ -21,6 +21,12 @@ if (
         $pdo->exec('ALTER TABLE orders ADD COLUMN gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
         echo "orders テーブルに gift_fee 列を追加しました。\n";
     }
+    // 商品登録マニュアルでは、カテゴリが地酒の商品は税区分「お酒」（税率10%）。
+    // 商品の税区分だけを直し、過去の注文の金額（注文時の単価）は変えない。
+    $fixedSake = query("UPDATE products SET tax_class = 'お酒' WHERE category = '地酒' AND tax_class <> 'お酒'")->rowCount();
+    if ($fixedSake > 0) {
+        echo "カテゴリが地酒の商品{$fixedSake}点の税区分を「お酒」に直しました。\n";
+    }
     exit("初期データを確認しました。\n");
 }
 $passfile = storageDir() . '/staff-password';

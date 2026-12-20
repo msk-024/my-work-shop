@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/catalog.php';
 require_once __DIR__ . '/payment.php';
 
 function cartRows(array $cart, bool $lock = false): array
@@ -48,6 +49,12 @@ function createOrder(
         }
         $subtotal = 0;
         foreach ($rows as $row) {
+            // 上限を超える商品が1つでもあれば、注文全体を受け付けない（在庫も変えない）。
+            if ($row['quantity'] > MAX_QUANTITY_PER_PRODUCT) {
+                throw new DomainException(
+                    $row['name'] . 'は1注文につき' . MAX_QUANTITY_PER_PRODUCT . '個までです。カートで数量を変更してください。',
+                );
+            }
             if ($row['stock'] < $row['quantity']) {
                 throw new DomainException(
                     $row['name'] . 'の在庫が足りません。カートで数量を変更してください。',

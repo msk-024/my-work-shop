@@ -21,7 +21,7 @@ pageStart($item['name']);
             <input type="hidden" name="action" value="add">
             <input type="hidden" name="id" value="<?= $item['id'] ?>">
             <label>数量
-                <input name="quantity" type="number" min="1" max="<?= $item['stock'] ?>" value="1" required>
+                <input name="quantity" type="number" min="1" max="<?= min((int) $item['stock'], MAX_QUANTITY_PER_PRODUCT) ?>" value="1" required>
             </label>
             <button>カートに入れる</button>
         </form>
