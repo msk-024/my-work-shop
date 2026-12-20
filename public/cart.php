@@ -41,9 +41,7 @@ pageStart('カート');
 <?php endif; ?>
 <?php if (!$rows): ?><p>カートは空です。</p>
 <a href="/">商品を探す</a>
-<?php else: $subtotal = 0; foreach ($rows as $row):
-    $unit = intdiv((int)$row['base_price'] * ($row['tax_class'] === '食品' ? 108 : 110), 100);
-    $subtotal += $unit * $row['quantity']; ?>
+<?php else: foreach ($rows as $row): $unit = (int) $row['unit']; ?>
 <article class="cartrow">
     <div class="photo thumb <?= h($row['photo']) ?>"></div>
     <div>
@@ -59,17 +57,27 @@ pageStart('カート');
         <button name="action" value="remove" class="link" formnovalidate>削除</button>
     </form>
 </article>
-<?php endforeach; $shipping = shippingFee($subtotal); ?>
+<?php endforeach;
+// 注文確定と同じ orderAmounts() で計算する（適用済みのクーポンも反映。ギフト包装は注文手続きで選ぶ）。
+$coupon = (string) ($_SESSION['coupon'] ?? '');
+$amounts = orderAmounts($rows, $coupon, false); ?>
 <section class="summary">
-    <p>商品合計 <b><?= yen($subtotal) ?></b></p>
-    <p>送料 <b><?= yen($shipping) ?></b></p>
-    <?php
-    // 送料無料になる金額。src/pricing.php の shippingFee() と同じ値にすること。
-    $freeShippingThreshold = 5000;
-    if ($shipping > 0 && $subtotal < $freeShippingThreshold): ?>
-    <p class="free-shipping">あと<?= h(number_format($freeShippingThreshold - $subtotal)) ?>円で送料無料</p>
+    <p>商品合計 <b><?= yen($amounts['subtotal']) ?></b></p>
+    <?php if ($amounts['discount'] > 0): ?>
+    <p>クーポン値引き（<?= h($coupon) ?>） <b>-<?= yen($amounts['discount']) ?></b></p>
     <?php endif; ?>
-    <p>お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
+    <p>送料 <b><?= yen($amounts['shipping']) ?></b></p>
+    <?php
+    // 送料無料になる金額。src/pricing.php の shippingFee() と同じ値にすること。判定は値引き後の商品合計。
+    $freeShippingThreshold = 5000;
+    $afterDiscount = $amounts['subtotal'] - $amounts['discount'];
+    if ($amounts['shipping'] > 0 && $afterDiscount < $freeShippingThreshold): ?>
+    <p class="free-shipping">あと<?= h(number_format($freeShippingThreshold - $afterDiscount)) ?>円で送料無料</p>
+    <?php endif; ?>
+    <?php if ($amounts['cold_fee'] > 0): ?>
+    <p>クール便料金 <b><?= yen($amounts['cold_fee']) ?></b></p>
+    <?php endif; ?>
+    <p>お支払い合計 <strong><?= yen($amounts['total']) ?></strong></p>
     <p>クーポンは注文手続きの画面で入力できます。</p>
     <a class="button" href="/checkout.php">注文手続きへ</a>
 </section>

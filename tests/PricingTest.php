@@ -51,4 +51,26 @@ final class PricingTest extends TestCase
         self::assertSame('', normalizeCoupon('  '));
         self::assertNull(normalizeCoupon('SANUKI20'));
     }
+
+    // クール便：冷蔵の商品が1点でもあれば1注文330円（数量にかかわらず1回）。
+    public function testChilledDeliveryFee(): void
+    {
+        $fresh = ['tax_class' => '食品', 'unit' => 1620, 'quantity' => 2, 'chilled' => 1];
+        $dry = ['tax_class' => '食品', 'unit' => 1080, 'quantity' => 1, 'chilled' => 0];
+        self::assertSame(330, chilledDeliveryFee([$fresh, $dry]));
+        self::assertSame(0, chilledDeliveryFee([$dry]));
+    }
+
+    // クール便料金は送料無料でもかかり、送料無料の判定にも値引きにも含めない。
+    public function testOrderAmountsWithChilledDelivery(): void
+    {
+        $rows = [
+            ['tax_class' => '食品', 'unit' => 1620, 'quantity' => 1, 'chilled' => 1],
+            ['tax_class' => '雑貨', 'unit' => 4400, 'quantity' => 1, 'chilled' => 0],
+        ];
+        self::assertSame(
+            ['subtotal' => 6020, 'discount' => 602, 'shipping' => 0, 'gift_fee' => 330, 'cold_fee' => 330, 'total' => 6078],
+            orderAmounts($rows, 'SANUKI10', true),
+        );
+    }
 }

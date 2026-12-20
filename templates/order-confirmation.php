@@ -18,6 +18,9 @@
     <?php if ((int) ($order['gift_fee'] ?? 0) > 0): ?>
     <p>のし付きギフト包装 <b><?= yen((int) $order['gift_fee']) ?></b></p>
     <?php endif; ?>
+    <?php if ((int) ($order['cold_fee'] ?? 0) > 0): ?>
+    <p>クール便料金 <b><?= yen((int) $order['cold_fee']) ?></b></p>
+    <?php endif; ?>
     <p>お支払い合計 <strong><?= yen($confirmation['total']) ?></strong></p>
 </section>
 <?php if (isset($order['payment_reference'])): ?>

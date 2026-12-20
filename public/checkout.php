@@ -19,10 +19,6 @@ if (!$cart) {
     redirect('/cart.php');
 }
 $rows = cartRows($cart);
-$subtotal = 0;
-foreach ($rows as $row) {
-    $subtotal += $row['unit'] * $row['quantity'];
-}
 $address = input($_POST, 'address');
 $date = input($_POST, 'delivery_date');
 $note = input($_POST, 'note');
@@ -79,8 +75,9 @@ if ($post && input($_POST, 'action') === 'coupon') {
     }
 }
 // 画面の金額は表示用。確定時は createOrder() がDBの価格で計算し直す。
-$discount = couponDiscount($rows, $appliedCoupon);
-$shipping = shippingFee($subtotal - $discount);
+// 包装なし・ありの両方を、注文確定と同じ orderAmounts() で計算する。
+$amounts = orderAmounts($rows, $appliedCoupon, false);
+$wrappedTotal = orderAmounts($rows, $appliedCoupon, true)['total'];
 $_SESSION['checkout'] = ['key' => bin2hex(random_bytes(16)), 'quote' => cartSignature($rows)];
 pageStart('注文手続き');
 ?>
@@ -115,13 +112,16 @@ pageStart('注文手続き');
         <h2>注文内容</h2><?php foreach ($rows as $row): ?><p><?= h($row['name']) ?> × <?= $row['quantity'] ?>
             <b><?= yen($row['unit'] * $row['quantity']) ?></b></p>
         <?php endforeach; ?>
-        <?php if ($discount > 0): ?>
-        <p>クーポン値引き（<?= h($appliedCoupon) ?>） <b>-<?= yen($discount) ?></b></p>
+        <?php if ($amounts['discount'] > 0): ?>
+        <p>クーポン値引き（<?= h($appliedCoupon) ?>） <b>-<?= yen($amounts['discount']) ?></b></p>
         <?php endif; ?>
-        <p>送料 <b><?= yen($shipping) ?></b></p>
+        <p>送料 <b><?= yen($amounts['shipping']) ?></b></p>
         <p class="gift-on">のし付きギフト包装 <b><?= yen($giftWrapFee) ?></b></p>
-        <p class="gift-off">お支払い合計 <strong><?= yen($subtotal - $discount + $shipping) ?></strong></p>
-        <p class="gift-on">お支払い合計 <strong><?= yen($subtotal - $discount + $shipping + $giftWrapFee) ?></strong></p>
+        <?php if ($amounts['cold_fee'] > 0): ?>
+        <p>クール便料金 <b><?= yen($amounts['cold_fee']) ?></b></p>
+        <?php endif; ?>
+        <p class="gift-off">お支払い合計 <strong><?= yen($amounts['total']) ?></strong></p>
+        <p class="gift-on">お支払い合計 <strong><?= yen($wrappedTotal) ?></strong></p>
     </section>
 </div>
 <?php pageEnd(); ?>

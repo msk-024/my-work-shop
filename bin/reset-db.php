@@ -29,6 +29,14 @@ if (
         $pdo->exec('ALTER TABLE orders ADD COLUMN discount INT UNSIGNED NOT NULL DEFAULT 0 AFTER subtotal');
         echo "orders テーブルに discount 列を追加しました。\n";
     }
+    // クール便料金。過去の注文は0円のまま残す。
+    $hasColdFee = query(
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'cold_fee'",
+    )->fetchColumn();
+    if (!$hasColdFee) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN cold_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER gift_fee');
+        echo "orders テーブルに cold_fee 列を追加しました。\n";
+    }
     $hasCouponCode = query(
         "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'coupon_code'",
     )->fetchColumn();
