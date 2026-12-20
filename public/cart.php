@@ -61,6 +61,12 @@ pageStart('カート');
 <section class="summary">
     <p>商品合計 <b><?= yen($subtotal) ?></b></p>
     <p>送料 <b><?= yen($shipping) ?></b></p>
+    <?php
+    // 送料無料になる金額。src/pricing.php の shippingFee() と同じ値にすること。
+    $freeShippingThreshold = 5000;
+    if ($shipping > 0 && $subtotal < $freeShippingThreshold): ?>
+    <p class="free-shipping">あと<?= h(number_format($freeShippingThreshold - $subtotal)) ?>円で送料無料</p>
+    <?php endif; ?>
     <p>お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
     <a class="button" href="/checkout.php">注文手続きへ</a>
 </section>
