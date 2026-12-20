@@ -21,6 +21,21 @@ if (
         $pdo->exec('ALTER TABLE orders ADD COLUMN gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
         echo "orders テーブルに gift_fee 列を追加しました。\n";
     }
+    // クーポン値引き（値引き前の subtotal はそのまま残す）。過去の注文は値引き0円。
+    $hasDiscount = query(
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'discount'",
+    )->fetchColumn();
+    if (!$hasDiscount) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN discount INT UNSIGNED NOT NULL DEFAULT 0 AFTER subtotal');
+        echo "orders テーブルに discount 列を追加しました。\n";
+    }
+    $hasCouponCode = query(
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'coupon_code'",
+    )->fetchColumn();
+    if (!$hasCouponCode) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN coupon_code VARCHAR(20) NULL AFTER gift_fee');
+        echo "orders テーブルに coupon_code 列を追加しました。\n";
+    }
     // 商品登録マニュアルでは、カテゴリが地酒の商品は税区分「お酒」（税率10%）。
     // 商品の税区分だけを直し、過去の注文の金額（注文時の単価）は変えない。
     $fixedSake = query("UPDATE products SET tax_class = 'お酒' WHERE category = '地酒' AND tax_class <> 'お酒'")->rowCount();

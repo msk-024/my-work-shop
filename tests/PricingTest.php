@@ -25,4 +25,30 @@ final class PricingTest extends TestCase
     {
         self::assertSame(880, shippingFee(1080));
     }
+
+    // SANUKI10：お酒を除いた税込合計の10%、1円未満切り捨て（乾麺1,080円×2＋地酒2,200円 → 2,160円の10%）。
+    public function testCouponDiscountExcludesSake(): void
+    {
+        $rows = [
+            ['tax_class' => '食品', 'unit' => 1080, 'quantity' => 2],
+            ['tax_class' => 'お酒', 'unit' => 2200, 'quantity' => 1],
+        ];
+        self::assertSame(216, couponDiscount($rows, 'SANUKI10'));
+        self::assertSame(0, couponDiscount([['tax_class' => 'お酒', 'unit' => 2200, 'quantity' => 3]], 'SANUKI10'));
+        self::assertSame(0, couponDiscount($rows, ''));
+    }
+
+    // 値引き額の1円未満は切り捨て：4,752円 → 475円。
+    public function testCouponDiscountRoundsDown(): void
+    {
+        $rows = [['tax_class' => '食品', 'unit' => 4752, 'quantity' => 1]];
+        self::assertSame(475, couponDiscount($rows, 'SANUKI10'));
+    }
+
+    public function testNormalizeCoupon(): void
+    {
+        self::assertSame('SANUKI10', normalizeCoupon(' sanuki10 '));
+        self::assertSame('', normalizeCoupon('  '));
+        self::assertNull(normalizeCoupon('SANUKI20'));
+    }
 }

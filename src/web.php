@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/html.php';
 require_once __DIR__ . '/catalog.php';
 require_once __DIR__ . '/pricing.php';
 date_default_timezone_set('Asia/Tokyo');
@@ -28,11 +29,6 @@ set_exception_handler(static function (Throwable $error): void {
     error_log((string) $error);
     failPage(500, '処理を完了できませんでした。時間をおいてもう一度お試しください。');
 });
-
-function h(mixed $value): string
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
 
 function input(array $source, string $key): string
 {
