@@ -489,3 +489,13 @@ th {
     font-size: 0.95rem;
   }
 }
+/* 注文手続き：ギフト包装の選択に合わせて包装料と合計を切り替える（金額は注文確定時にサーバーで再計算する） */
+.gift-on {
+  display: none;
+}
+.columns:has(input[name="gift_wrap"]:checked) .gift-on {
+  display: flex;
+}
+.columns:has(input[name="gift_wrap"]:checked) .gift-off {
+  display: none;
+}

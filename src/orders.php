@@ -36,6 +36,7 @@ function createOrder(
     string $address,
     string $date,
     string $note,
+    bool $giftWrap = false,
 ): int {
     $pdo = db();
     $pdo->beginTransaction();
@@ -54,11 +55,14 @@ function createOrder(
             }
             $subtotal += $row['unit'] * $row['quantity'];
         }
+        // 送料無料の判定は商品合計だけで行い、包装料は含めない。
         $shipping = shippingFee($subtotal);
-        $reference = dummyPayment($key, $subtotal + $shipping);
+        $giftFee = giftWrapFee($giftWrap);
+        $total = $subtotal + $shipping + $giftFee;
+        $reference = dummyPayment($key, $total);
         query(
-            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,shipping) VALUES (?,?,?,NOW(),?,?,?,?,?)',
-            [$member, $key, $reference, $address, $date ?: null, $note, $subtotal, $shipping],
+            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,shipping,gift_fee) VALUES (?,?,?,NOW(),?,?,?,?,?,?)',
+            [$member, $key, $reference, $address, $date ?: null, $note, $subtotal, $shipping, $giftFee],
         );
         $id = (int) $pdo->lastInsertId();
         foreach ($rows as $row) {
@@ -73,9 +77,9 @@ function createOrder(
         }
         $receipt = storageDir() . '/order-' . $id . '-' . $key . '.txt';
         $mail =
-            "ご注文ありがとうございます。\n注文番号 $id\nお支払い合計 " .
-            ($subtotal + $shipping) .
-            " 円\n決済方法：研修用ダミー決済\n";
+            "ご注文ありがとうございます。\n注文番号 $id\n" .
+            ($giftFee > 0 ? "のし付きギフト包装 $giftFee 円\n" : '') .
+            "お支払い合計 $total 円\n決済方法：研修用ダミー決済\n";
         if (file_put_contents($receipt, $mail, LOCK_EX) !== strlen($mail)) {
             throw new RuntimeException('注文控えを保存できません。');
         }
